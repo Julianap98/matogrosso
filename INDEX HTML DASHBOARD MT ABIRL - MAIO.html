@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard Executivo Logístico — Mato Grosso CRX</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<!-- DataTables -->
+<link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet"/>
+<link href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css" rel="stylesheet"/>
+
+<style>
+/* ===========================
+   CSS VARIABLES & THEMING
+=========================== */
+:root {
+  --bg-primary: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-card: #1c2230;
+  --bg-sidebar: #111827;
+  --border: #2d3748;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-glow: rgba(59,130,246,0.2);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #06b6d4;
+  --purple: #8b5cf6;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --sidebar-width: 260px;
+  --header-height: 64px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --transition: 0.25s ease;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f0f4f8;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-sidebar: #1e293b;
+  --border: #e2e8f0;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+/* ===========================
+   RESET & BASE
+=========================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ===========================
+   SIDEBAR
+=========================== */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: transform var(--transition), width var(--transition);
+  overflow: hidden;
+}
+
+.sidebar.collapsed { width: 72px; }
+.sidebar.collapsed .sidebar-label,
+.sidebar.collapsed .sidebar-brand-text,
+.sidebar.collapsed .sidebar-section-title { display: none; }
+.sidebar.collapsed .nav-link { justify-content: center; padding: 14px; }
+.sidebar.collapsed .sidebar-icon { margin: 0; }
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); width: var(--sidebar-width) !important; }
+  .sidebar.mobile-open { transform: translateX(0); }
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.sidebar-brand-text span {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.sidebar-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 16px 20px 6px;
+}
+
+.sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 0;
+  transition: all var(--transition);
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  background: none;
+  width: 100%;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+  color: var(--accent-hover);
+  background: var(--accent-glow);
+}
+
+.sidebar .nav-link.active { border-left: 3px solid var(--accent); }
+
+.sidebar-icon { font-size: 15px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sidebar-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: -12px;
+  transform: translateY(-50%);
+  width: 24px; height: 24px;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 10px;
+  z-index: 10;
+  transition: var(--transition);
+}
+
+@media (max-width: 768px) { .sidebar-toggle-btn { display: none; } }
+
+/* ===========================
+   MAIN LAYOUT
+=========================== */
+.main-wrapper {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  transition: margin-left var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.collapsed ~ .main-wrapper { margin-left: 72px; }
+
+@media (max-width: 768px) {
+  .main-wrapper { margin-left: 0 !important; }
+}
+
+/* ===========================
+   HEADER
+=========================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  height: var(--header-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 900;
+  gap: 16px;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) { .hamburger-btn { display: flex; } }
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.page-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.topbar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-glow);
+  border: 1px solid var(--accent);
+  color: var(--accent-hover);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.topbar-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.icon-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all var(--transition);
+}
+
+.icon-btn:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+.last-update-text { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+/* ===========================
+   CONTENT AREA
+=========================== */
+.main-content { flex: 1; padding: 24px; }
+
+@media (max-width: 576px) { .main-content { padding: 16px; } }
+
+/* ===========================
+   FILTER PANEL
+=========================== */
+.filter-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.filter-panel-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-body { margin-top: 16px; }
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.form-control, .form-select {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 13px;
+  height: 36px;
+  padding: 0 10px;
+  transition: border-color var(--transition);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+  outline: none;
+}
+
+.form-select option { background: var(--bg-secondary); color: var(--text-primary); }
+
+.btn-clear-filters {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-clear-filters:hover { border-color: var(--danger); color: var(--danger); }
+
+/* ===========================
+   KPI CARDS
+=========================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1400px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px)  { .kpi-grid { grid-template-columns: 1fr; } }
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  cursor: default;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--kpi-color, var(--accent));
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  top: -30px; right: -20px;
+  width: 90px; height: 90px;
+  background: var(--kpi-color, var(--accent));
+  opacity: 0.06;
+  border-radius: 50%;
+}
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--kpi-color, var(--accent));
+}
+
+.kpi-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--kpi-color, var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  color: #fff;
+  margin-bottom: 14px;
+  opacity: 0.9;
+}
+
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.kpi-trend {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kpi-trend.up { color: var(--success); }
+.kpi-trend.down { color: var(--danger); }
+
+/* ===========================
+   CHART CARDS
+=========================== */
+.chart-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.chart-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.chart-grid-full {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 992px) {
+  .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: border-color var(--transition);
+}
+
+.chart-card:hover { border-color: var(--accent); }
+
+.chart-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.chart-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.chart-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.chart-container { position: relative; }
+
+/* ===========================
+   RANKING CARDS
+=========================== */
+.ranking-list { list-style: none; }
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+
+.ranking-item:last-child { border-bottom: none; }
+
+.ranking-num {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ranking-num.top1 { color: #f59e0b; }
+.ranking-num.top2 { color: #94a3b8; }
+.ranking-num.top3 { color: #b45309; }
+
+.ranking-name {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking-bar-wrap { flex: 1; max-width: 100px; }
+
+.ranking-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ranking-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.8s ease;
+}
+
+.ranking-val {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-hover);
+  flex-shrink: 0;
+  min-width: 32px;
+  text-align: right;
+}
+
+/* ===========================
+   TABLE SECTION
+=========================== */
+.table-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.table-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+table.dataTable {
+  font-size: 12.5px !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+}
+
+table.dataTable thead th {
+  background: var(--bg-secondary) !important;
+  color: var(--text-muted) !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+  border-color: var(--border) !important;
+}
+
+table.dataTable tbody tr {
+  background: var(--bg-card) !important;
+  border-color: var(--border) !important;
+  transition: background var(--transition);
+}
+
+table.dataTable tbody tr:hover td { background: var(--bg-secondary) !important; }
+
+table.dataTable tbody td {
+  border-color: var(--border) !important;
+  color: var(--text-primary) !important;
+  padding: 9px 12px !important;
+  vertical-align: middle;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  color: var(--text-secondary) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 12px;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: var(--accent) !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_length label,
+.dataTables_wrapper .dataTables_filter label {
+  color: var(--text-muted) !important;
+  font-size: 12px;
+}
+
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 2px 8px;
+}
+
+.dt-buttons .btn {
+  font-size: 11px !important;
+  padding: 5px 12px !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  background: var(--bg-secondary) !important;
+}
+
+.dt-buttons .btn:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent-hover) !important;
+}
+
+/* ===========================
+   BADGES
+=========================== */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-entregue   { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+.badge-andamento  { background: rgba(245,158,11,0.15);  color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+.badge-cumprido   { background: rgba(59,130,246,0.15);  color: var(--accent-hover); border: 1px solid rgba(59,130,246,0.3); }
+.badge-descumprido{ background: rgba(239,68,68,0.15);  color: var(--danger);  border: 1px solid rgba(239,68,68,0.3); }
+.badge-aberto     { background: rgba(100,116,139,0.15); color: var(--text-muted); border: 1px solid rgba(100,116,139,0.3); }
+
+/* ===========================
+   TOAST / ALERTS
+=========================== */
+.toast-container { position: fixed; top: 80px; right: 20px; z-index: 9999; }
+
+/* ===========================
+   LOADING / SKELETON
+=========================== */
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-primary);
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  transition: opacity 0.4s ease;
+}
+
+.loader-spinner {
+  width: 48px; height: 48px;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loader-text {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-secondary) 50%, var(--bg-card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ===========================
+   MOBILE OVERLAY
+=========================== */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 999;
+}
+
+.sidebar-overlay.active { display: block; }
+
+/* ===========================
+   MISC
+=========================== */
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+.refresh-btn {
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: background var(--transition);
+}
+
+.refresh-btn:hover { background: var(--accent-hover); }
+.refresh-btn.loading i { animation: spin 0.8s linear infinite; }
+
+/* ===========================
+   HEATMAP
+=========================== */
+.heatmap-table-wrap { overflow-x: auto; }
+.heatmap-table { border-collapse: collapse; width: 100%; font-size: 11px; }
+.heatmap-table th, .heatmap-table td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.heatmap-table th { background: var(--bg-secondary); color: var(--text-muted); font-weight: 600; }
+.heatmap-table td.hm-city { text-align: left; color: var(--text-secondary); font-weight: 500; }
+
+/* ===========================
+   VIEW SECTIONS
+=========================== */
+.view-section { display: none; }
+.view-section.active { display: block; }
+
+/* ===========================
+   SCROLLBAR
+=========================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- ===========================
+     LOADING OVERLAY
+=========================== -->
+<div id="loading-overlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Carregando dados...</div>
+</div>
+
+<!-- ===========================
+     SIDEBAR OVERLAY (mobile)
+=========================== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ===========================
+     SIDEBAR
+=========================== -->
+<aside class="sidebar" id="sidebar">
+  <button class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Recolher menu">
+    <i class="fa fa-chevron-left" id="sidebarToggleIcon"></i>
+  </button>
+
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-icon"><i class="fa fa-truck-fast"></i></div>
+    <div class="sidebar-brand-text">
+      CRX Logística
+      <span>Mato Grosso · Dashboard</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-title">NAVEGAÇÃO</div>
+    <a class="nav-link active" onclick="showView('overview')" href="#">
+      <i class="fa fa-gauge sidebar-icon"></i><span class="sidebar-label">Visão Geral</span>
+    </a>
+    <a class="nav-link" onclick="showView('charts')" href="#">
+      <i class="fa fa-chart-bar sidebar-icon"></i><span class="sidebar-label">Gráficos</span>
+    </a>
+    <a class="nav-link" onclick="showView('rankings')" href="#">
+      <i class="fa fa-ranking-star sidebar-icon"></i><span class="sidebar-label">Rankings</span>
+    </a>
+    <a class="nav-link" onclick="showView('heatmap')" href="#">
+      <i class="fa fa-table-cells sidebar-icon"></i><span class="sidebar-label">Heatmap</span>
+    </a>
+    <a class="nav-link" onclick="showView('table')" href="#">
+      <i class="fa fa-table sidebar-icon"></i><span class="sidebar-label">Tabela Geral</span>
+    </a>
+
+    <div class="sidebar-section-title">CONFIGURAÇÃO</div>
+    <a class="nav-link" href="#" onclick="toggleDarkMode()">
+      <i class="fa fa-circle-half-stroke sidebar-icon"></i><span class="sidebar-label">Alternar Tema</span>
+    </a>
+    <a class="nav-link" href="#" onclick="refreshData()">
+      <i class="fa fa-rotate sidebar-icon"></i><span class="sidebar-label">Atualizar Dados</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="sidebar-label">v1.0 · CRX Logística</span>
+  </div>
+</aside>
+
+<!-- ===========================
+     MAIN WRAPPER
+=========================== -->
+<div class="main-wrapper" id="mainWrapper">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger-btn" onclick="openMobileSidebar()">
+        <i class="fa fa-bars"></i>
+      </button>
+      <div>
+        <div class="page-title">Dashboard Executivo</div>
+        <div class="page-subtitle">Mato Grosso · Logística CRX</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-badge d-none d-sm-inline-flex">
+        <span class="dot"></span>Ao Vivo
+      </span>
+      <span class="last-update-text d-none d-md-inline" id="lastUpdateText">—</span>
+      <button class="refresh-btn" onclick="refreshData()" id="refreshBtn">
+        <i class="fa fa-rotate"></i><span class="d-none d-sm-inline">Atualizar</span>
+      </button>
+      <button class="icon-btn" onclick="toggleDarkMode()" title="Alternar tema">
+        <i class="fa fa-circle-half-stroke"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ===========================
+         FILTERS
+    =========================== -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-panel-header" onclick="toggleFilters()">
+        <div class="filter-panel-title">
+          <i class="fa fa-filter" style="color:var(--accent)"></i>
+          Filtros Globais
+          <span id="activeFiltersCount" style="background:var(--accent);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;display:none">0</span>
+        </div>
+        <i class="fa fa-chevron-down" id="filterChevron" style="color:var(--text-muted);font-size:12px;transition:transform 0.25s"></i>
+      </div>
+      <div class="filter-body" id="filterBody">
+        <div class="row g-3 align-items-end">
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label">De (Emissão)</label>
+            <input type="date" class="form-control" id="fDateFrom" onchange="applyFilters()"/>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label">Até (Emissão)</label>
+            <input type="date" class="form-control" id="fDateTo" onchange="applyFilters()"/>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label">Responsável</label>
+            <select class="form-select" id="fResponsavel" onchange="applyFilters()">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label">Cliente</label>
+            <select class="form-select" id="fCliente" onchange="applyFilters()">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label">Cidade</label>
+            <select class="form-select" id="fCidade" onchange="applyFilters()">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-1">
+            <label class="form-label">Status SLA</label>
+            <select class="form-select" id="fSla" onchange="applyFilters()">
+              <option value="">Todos</option>
+              <option value="Cumprido">Cumprido</option>
+              <option value="Descumprido">Descumprido</option>
+              <option value="Em Aberto">Em Aberto</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-1">
+            <label class="form-label">Status Entrega</label>
+            <select class="form-select" id="fEntrega" onchange="applyFilters()">
+              <option value="">Todos</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Em Andamento">Em Andamento</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-auto">
+            <button class="btn-clear-filters" onclick="clearFilters()">
+              <i class="fa fa-xmark me-1"></i>Limpar Filtros
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===========================
+         VIEW: OVERVIEW
+    =========================== -->
+    <div class="view-section active" id="view-overview">
+
+      <!-- KPI GRID -->
+      <div class="kpi-grid" id="kpiGrid">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- CHARTS ROW 1: SLA pizza + Volume resp + Linha diaria -->
+      <div class="chart-grid-3">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Distribuição SLA</div>
+              <div class="chart-subtitle">Cumprimento do prazo de entrega</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:240px">
+            <canvas id="chartSLAPizza"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Volume por Responsável</div>
+              <div class="chart-subtitle">Notas por CCare</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:240px">
+            <canvas id="chartVolumeResp"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Notas Emitidas por Dia</div>
+              <div class="chart-subtitle">Volume diário de emissão</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:240px">
+            <canvas id="chartNFDia"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2 -->
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Evolução Mensal do SLA</div>
+              <div class="chart-subtitle">% cumprido vs descumprido por mês</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:260px">
+            <canvas id="chartSLAMensal"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Ocorrências por Tipo</div>
+              <div class="chart-subtitle">Distribuição das últimas ocorrências</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:260px">
+            <canvas id="chartOcorrencias"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /view-overview -->
+
+    <!-- ===========================
+         VIEW: CHARTS
+    =========================== -->
+    <div class="view-section" id="view-charts">
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Top 10 Clientes por Volume</div>
+              <div class="chart-subtitle">Maior número de notas fiscais</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:320px">
+            <canvas id="chartTop10Clientes"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Volume por Cidade</div>
+              <div class="chart-subtitle">Notas por município atendido</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:320px">
+            <canvas id="chartVolumeCidade"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">SLA por Responsável</div>
+              <div class="chart-subtitle">% SLA cumprido por CCare</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:280px">
+            <canvas id="chartSLAResp"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Tempo Médio de Entrega</div>
+              <div class="chart-subtitle">Dias médios por responsável</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:280px">
+            <canvas id="chartTempoMedio"></canvas>
+          </div>
+        </div>
+      </div>
+    </div><!-- /view-charts -->
+
+    <!-- ===========================
+         VIEW: RANKINGS
+    =========================== -->
+    <div class="view-section" id="view-rankings">
+      <div class="chart-grid-3">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div><div class="chart-title"><i class="fa fa-trophy me-2" style="color:var(--warning)"></i>Top Clientes — Volume</div></div>
+          </div>
+          <ul class="ranking-list" id="rankingClientesVol"></ul>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div><div class="chart-title"><i class="fa fa-triangle-exclamation me-2" style="color:var(--danger)"></i>Top Clientes — Atrasos SLA</div></div>
+          </div>
+          <ul class="ranking-list" id="rankingClientesAtraso"></ul>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div><div class="chart-title"><i class="fa fa-user-tie me-2" style="color:var(--accent-hover)"></i>Responsáveis — Volume</div></div>
+          </div>
+          <ul class="ranking-list" id="rankingRespVol"></ul>
+        </div>
+      </div>
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div><div class="chart-title"><i class="fa fa-city me-2" style="color:var(--purple)"></i>Top Cidades — Volume</div></div>
+          </div>
+          <ul class="ranking-list" id="rankingCidades"></ul>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div><div class="chart-title"><i class="fa fa-clock me-2" style="color:var(--info)"></i>Responsáveis — Tempo Médio (dias)</div></div>
+          </div>
+          <ul class="ranking-list" id="rankingRespTempo"></ul>
+        </div>
+      </div>
+    </div><!-- /view-rankings -->
+
+    <!-- ===========================
+         VIEW: HEATMAP
+    =========================== -->
+    <div class="view-section" id="view-heatmap">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-title">Heatmap — Volume por Cidade × Mês</div>
+            <div class="chart-subtitle">Intensidade de entregas por município e período</div>
+          </div>
+        </div>
+        <div class="heatmap-table-wrap">
+          <table class="heatmap-table" id="heatmapTable">
+            <thead id="heatmapHead"></thead>
+            <tbody id="heatmapBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /view-heatmap -->
+
+    <!-- ===========================
+         VIEW: TABLE
+    =========================== -->
+    <div class="view-section" id="view-table">
+      <div class="table-section">
+        <div class="table-section-header">
+          <div>
+            <div class="chart-title">Tabela Geral de Entregas</div>
+            <div class="chart-subtitle">Todas as notas fiscais com status e prazos</div>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table id="mainTable" class="table table-sm table-hover w-100">
+            <thead>
+              <tr>
+                <th>NF</th>
+                <th>Cliente</th>
+                <th>Cidade</th>
+                <th>UF</th>
+                <th>Responsável</th>
+                <th>Emissão</th>
+                <th>Prazo SLA</th>
+                <th>Finalização</th>
+                <th>Ocorrência</th>
+                <th>T. Entrega (d)</th>
+                <th>Status SLA</th>
+                <th>Status Entrega</th>
+              </tr>
+            </thead>
+            <tbody id="mainTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /view-table -->
+
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===========================
+     SCRIPTS
+=========================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script>
+/* ============================================================
+   CONFIGURATION
+============================================================ */
+const API_URL = "https://script.google.com/macros/s/AKfycbx9kNOgvqmfifCAWqE6K1jeR6U8HBxN70qEBDKmedbKfFz2dEk1Rb_JJcBHe3OZprfQPA/exec"; // ← substitua pela URL do Google Apps Script
+
+const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutos
+const CACHE_KEY = "crx_dashboard_data";
+const CACHE_TTL = 4 * 60 * 1000; // 4 minutos
+
+/* ============================================================
+   GLOBAL STATE
+============================================================ */
+let rawData    = [];
+let filteredData = [];
+let dtInstance = null;
+let charts     = {};
+let autoRefreshTimer = null;
+
+/* ============================================================
+   CHART DEFAULTS
+============================================================ */
+Chart.defaults.color = "#94a3b8";
+Chart.defaults.borderColor = "#2d3748";
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size   = 12;
+
+const PALETTE = ["#3b82f6","#8b5cf6","#10b981","#f59e0b","#ef4444","#06b6d4","#ec4899","#84cc16","#f97316","#6366f1"];
+
+/* ============================================================
+   INIT
+============================================================ */
+async function init() {
+  setupAutoRefresh();
+  await fetchData();
+}
+
+/* ============================================================
+   FETCH DATA
+============================================================ */
+async function fetchData(forceRefresh = false) {
+  showLoading(true);
+  try {
+    // Try cache first
+    if (!forceRefresh) {
+      const cached = getCachedData();
+      if (cached) {
+        processData(cached);
+        showLoading(false);
+        updateLastUpdateText(new Date(JSON.parse(localStorage.getItem(CACHE_KEY)).ts));
+        return;
+      }
+    }
+
+    // If API_URL not configured, use sample/demo data
+    if (API_URL === "URL_DO_APPS_SCRIPT") {
+      const demo = generateDemoData();
+      cacheData(demo);
+      processData(demo);
+      showLoading(false);
+      updateLastUpdateText(new Date());
+      showToast("info", "Modo Demo", "Configure API_URL com seu endpoint do Apps Script para dados reais.");
+      return;
+    }
+
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const data = Array.isArray(json) ? json : (json.data || json.records || []);
+    if (!Array.isArray(data)) throw new Error("Formato inválido");
+    cacheData(data);
+    processData(data);
+    updateLastUpdateText(new Date());
+    showLoading(false);
+  } catch(e) {
+    showLoading(false);
+    showToast("danger", "Erro ao carregar dados", e.message + " — usando cache se disponível.");
+    const cached = getCachedData(true);
+    if (cached) processData(cached);
+  }
+}
+
+/* ============================================================
+   CACHE
+============================================================ */
+function cacheData(data) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch(_){}
+}
+
+function getCachedData(ignoreExpiry = false) {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const { ts, data } = JSON.parse(raw);
+    if (!ignoreExpiry && (Date.now() - ts) > CACHE_TTL) return null;
+    return data;
+  } catch(_) { return null; }
+}
+
+/* ============================================================
+   PROCESS DATA
+============================================================ */
+function processData(data) {
+  rawData = data.map(row => {
+    const emission  = parseDate(row["Data Emissão Nota Fiscal"]);
+    const finalized = parseDate(row["Data Finalização Comprovei"]);
+    const sla       = parseDate(row["Prazo SLA Comprovei"]);
+
+    let statusEntrega = finalized ? "Entregue" : "Em Andamento";
+    let statusSLA;
+    if (!finalized) {
+      statusSLA = "Em Aberto";
+    } else {
+      statusSLA = finalized <= sla ? "Cumprido" : "Descumprido";
+    }
+
+    let tempoEntrega = null;
+    if (emission && finalized) {
+      tempoEntrega = Math.round((finalized - emission) / 86400000);
+    }
+
+    return {
+      nf:          row["Nota Fiscal"] || "",
+      emissao:     emission,
+      cliente:     (row["Cliente"] || "").trim(),
+      cidade:      (row["Cidade Cliente"] || "").trim(),
+      uf:          (row["UF Cliente"] || "").trim(),
+      finalizacao: finalized,
+      ocorrencia:  (row["Ult. Ocorrência Comprovei"] || "").trim(),
+      responsavel: (row["Responsável Cliente (CCare)"] || "").trim(),
+      dataSLA:     sla,
+      prazoEntrega:parseDate(row["Prazo Entrega Comprovei"]),
+      statusEntrega,
+      statusSLA,
+      tempoEntrega,
+    };
+  });
+
+  buildFilters();
+  applyFilters();
+}
+
+function parseDate(val) {
+  if (!val) return null;
+  if (val instanceof Date) return val;
+  const d = new Date(val);
+  return isNaN(d) ? null : d;
+}
+
+/* ============================================================
+   FILTERS
+============================================================ */
+function buildFilters() {
+  const responsaveis = [...new Set(rawData.map(r=>r.responsavel).filter(Boolean))].sort();
+  const clientes     = [...new Set(rawData.map(r=>r.cliente).filter(Boolean))].sort();
+  const cidades      = [...new Set(rawData.map(r=>r.cidade).filter(Boolean))].sort();
+
+  fillSelect("fResponsavel", responsaveis);
+  fillSelect("fCliente",     clientes);
+  fillSelect("fCidade",      cidades);
+}
+
+function fillSelect(id, opts) {
+  const sel = document.getElementById(id);
+  const current = sel.value;
+  sel.innerHTML = `<option value="">Todos</option>` + opts.map(o=>`<option value="${o}">${o}</option>`).join('');
+  sel.value = current;
+}
+
+function applyFilters() {
+  const from       = document.getElementById("fDateFrom").value;
+  const to         = document.getElementById("fDateTo").value;
+  const responsavel= document.getElementById("fResponsavel").value;
+  const cliente    = document.getElementById("fCliente").value;
+  const cidade     = document.getElementById("fCidade").value;
+  const sla        = document.getElementById("fSla").value;
+  const entrega    = document.getElementById("fEntrega").value;
+
+  filteredData = rawData.filter(r => {
+    if (from && r.emissao && r.emissao < new Date(from)) return false;
+    if (to   && r.emissao && r.emissao > new Date(to + "T23:59:59")) return false;
+    if (responsavel && r.responsavel !== responsavel) return false;
+    if (cliente     && r.cliente     !== cliente    ) return false;
+    if (cidade      && r.cidade      !== cidade     ) return false;
+    if (sla         && r.statusSLA   !== sla        ) return false;
+    if (entrega     && r.statusEntrega !== entrega  ) return false;
+    return true;
+  });
+
+  // Update active filter count
+  const count = [from,to,responsavel,cliente,cidade,sla,entrega].filter(Boolean).length;
+  const badge = document.getElementById("activeFiltersCount");
+  badge.textContent = count;
+  badge.style.display = count > 0 ? "inline" : "none";
+
+  updateDashboard();
+}
+
+function clearFilters() {
+  ["fDateFrom","fDateTo","fResponsavel","fCliente","fCidade","fSla","fEntrega"]
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value = ""; });
+  applyFilters();
+}
+
+/* ============================================================
+   UPDATE DASHBOARD
+============================================================ */
+function updateDashboard() {
+  buildKPIs();
+  buildCharts();
+  buildTable();
+  buildRankings();
+  buildHeatmap();
+}
+
+/* ============================================================
+   BUILD KPIs
+============================================================ */
+function buildKPIs() {
+  const d = filteredData;
+  const total     = d.length;
+  const clientes  = new Set(d.map(r=>r.cliente)).size;
+  const entregues = d.filter(r=>r.statusEntrega==="Entregue").length;
+  const pendentes = d.filter(r=>r.statusEntrega==="Em Andamento").length;
+  const atrasados = d.filter(r=>r.statusSLA==="Descumprido").length;
+  const cumpridos = d.filter(r=>r.statusSLA==="Cumprido").length;
+  const entreguesNonZero = entregues || 1;
+  const slaCump   = total ? Math.round((cumpridos/entreguesNonZero)*100) : 0;
+  const slaDescump= total ? Math.round((atrasados/entreguesNonZero)*100) : 0;
+  const tempos    = d.filter(r=>r.tempoEntrega!==null).map(r=>r.tempoEntrega);
+  const tempoMed  = tempos.length ? (tempos.reduce((a,b)=>a+b,0)/tempos.length).toFixed(1) : "—";
+  const resps     = new Set(d.map(r=>r.responsavel)).size;
+  const estados   = new Set(d.map(r=>r.uf)).size;
+
+  const kpis = [
+    { label:"Total de NFs",         value: total,            icon:"fa-file-invoice",      color:"var(--accent)",   trend:"" },
+    { label:"Clientes",             value: clientes,         icon:"fa-building",           color:"var(--purple)",  trend:"" },
+    { label:"Concluídas",           value: entregues,        icon:"fa-circle-check",       color:"var(--success)", trend:"" },
+    { label:"Em Andamento",         value: pendentes,        icon:"fa-clock",              color:"var(--warning)", trend:"" },
+    { label:"Atrasos SLA",          value: atrasados,        icon:"fa-circle-exclamation", color:"var(--danger)",  trend:"" },
+    { label:"SLA Cumprido",         value: slaCump+"%",      icon:"fa-gauge-high",         color:"var(--info)",    trend:"" },
+    { label:"SLA Descumprido",      value: slaDescump+"%",   icon:"fa-gauge-simple-low",   color:"#f97316",        trend:"" },
+    { label:"Tempo Médio (dias)",   value: tempoMed,         icon:"fa-stopwatch",          color:"#ec4899",        trend:"" },
+    { label:"Responsáveis",         value: resps,            icon:"fa-users",              color:"#84cc16",        trend:"" },
+    { label:"Estados Atendidos",    value: estados,          icon:"fa-map-location-dot",   color:"#6366f1",        trend:"" },
+  ];
+
+  const grid = document.getElementById("kpiGrid");
+  grid.innerHTML = kpis.map(k => `
+    <div class="kpi-card" style="--kpi-color:${k.color}">
+      <div class="kpi-icon"><i class="fa ${k.icon}"></i></div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   BUILD CHARTS
+============================================================ */
+function buildCharts() {
+  const d = filteredData;
+
+  // Destroy old charts
+  Object.values(charts).forEach(c => { if(c) c.destroy(); });
+  charts = {};
+
+  // 1. SLA Pizza
+  const slaCounts = countBy(d, "statusSLA");
+  charts.slaPizza = new Chart(document.getElementById("chartSLAPizza"), {
+    type: "doughnut",
+    data: {
+      labels: ["Cumprido","Descumprido","Em Aberto"],
+      datasets: [{
+        data: [slaCounts["Cumprido"]||0, slaCounts["Descumprido"]||0, slaCounts["Em Aberto"]||0],
+        backgroundColor: ["#3b82f6","#ef4444","#64748b"],
+        borderWidth: 0,
+        hoverOffset: 10,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "65%",
+      plugins: {
+        legend: { position:"bottom", labels:{ padding:16, font:{size:11} } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} (${((ctx.raw/(d.length||1))*100).toFixed(1)}%)` } }
+      }
+    }
+  });
+
+  // 2. Volume por Responsável
+  const respCounts = countBy(d, "responsavel");
+  const respEntries = Object.entries(respCounts).sort((a,b)=>b[1]-a[1]);
+  charts.volumeResp = new Chart(document.getElementById("chartVolumeResp"), {
+    type: "bar",
+    data: {
+      labels: respEntries.map(e=>e[0]),
+      datasets: [{
+        label: "Notas",
+        data: respEntries.map(e=>e[1]),
+        backgroundColor: PALETTE,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins:{ legend:{display:false} },
+      scales:{ y:{ grid:{ color:"#2d3748" }, ticks:{ font:{size:11} } }, x:{ grid:{display:false}, ticks:{font:{size:10}} } }
+    }
+  });
+
+  // 3. NF por dia
+  const byDay = {};
+  d.forEach(r => {
+    if(r.emissao) {
+      const k = r.emissao.toISOString().slice(0,10);
+      byDay[k] = (byDay[k]||0)+1;
+    }
+  });
+  const dayLabels = Object.keys(byDay).sort();
+  charts.nfDia = new Chart(document.getElementById("chartNFDia"), {
+    type:"line",
+    data:{
+      labels: dayLabels.map(d => d.slice(5)),
+      datasets:[{
+        label:"NFs Emitidas",
+        data: dayLabels.map(k=>byDay[k]),
+        borderColor:"#3b82f6",
+        backgroundColor:"rgba(59,130,246,0.12)",
+        tension:0.4,
+        fill:true,
+        pointRadius:3,
+        pointHoverRadius:6,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{grid:{color:"#2d3748"},ticks:{font:{size:11}}},
+        x:{grid:{display:false},ticks:{font:{size:10}, maxTicksLimit:10}}
+      }
+    }
+  });
+
+  // 4. SLA mensal (linha)
+  const byMonth = {};
+  d.forEach(r => {
+    if(r.emissao) {
+      const k = `${r.emissao.getFullYear()}-${String(r.emissao.getMonth()+1).padStart(2,'0')}`;
+      if(!byMonth[k]) byMonth[k] = { total:0, cumprido:0 };
+      byMonth[k].total++;
+      if(r.statusSLA==="Cumprido") byMonth[k].cumprido++;
+    }
+  });
+  const monthKeys = Object.keys(byMonth).sort();
+  charts.slaMensal = new Chart(document.getElementById("chartSLAMensal"), {
+    type:"line",
+    data:{
+      labels: monthKeys,
+      datasets:[
+        {
+          label:"% SLA Cumprido",
+          data: monthKeys.map(k=>byMonth[k].total ? Math.round((byMonth[k].cumprido/byMonth[k].total)*100) : 0),
+          borderColor:"#10b981",
+          backgroundColor:"rgba(16,185,129,0.1)",
+          tension:0.4, fill:true, pointRadius:4,
+        }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom"}},
+      scales:{
+        y:{min:0,max:100,grid:{color:"#2d3748"},ticks:{callback:v=>v+"%"}},
+        x:{grid:{display:false}}
+      }
+    }
+  });
+
+  // 5. Ocorrências
+  const ocCounts = countBy(d, "ocorrencia");
+  const ocEntries = Object.entries(ocCounts).filter(([k])=>k).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  charts.ocorrencias = new Chart(document.getElementById("chartOcorrencias"), {
+    type:"bar",
+    data:{
+      labels: ocEntries.map(e=>e[0].length>30?e[0].slice(0,28)+"…":e[0]),
+      datasets:[{
+        label:"Qtd",
+        data: ocEntries.map(e=>e[1]),
+        backgroundColor: PALETTE,
+        borderRadius:6, borderSkipped:false,
+      }]
+    },
+    options:{
+      indexAxis:"y",
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:"#2d3748"},ticks:{font:{size:11}}},
+        y:{grid:{display:false},ticks:{font:{size:10}}}
+      }
+    }
+  });
+
+  // 6. Top 10 Clientes
+  const clienteCounts = countBy(d,"cliente");
+  const top10 = Object.entries(clienteCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const cTop10el = document.getElementById("chartTop10Clientes");
+  if(cTop10el){
+    charts.top10Clientes = new Chart(cTop10el, {
+      type:"bar",
+      data:{
+        labels: top10.map(e=>e[0].length>20?e[0].slice(0,18)+"…":e[0]),
+        datasets:[{
+          label:"Notas",
+          data: top10.map(e=>e[1]),
+          backgroundColor:"#8b5cf6",
+          borderRadius:6, borderSkipped:false,
+        }]
+      },
+      options:{
+        indexAxis:"y",
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{color:"#2d3748"}},
+          y:{grid:{display:false},ticks:{font:{size:10}}}
+        }
+      }
+    });
+  }
+
+  // 7. Volume por cidade
+  const cidadeCounts = countBy(d,"cidade");
+  const top15c = Object.entries(cidadeCounts).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const cCidEl = document.getElementById("chartVolumeCidade");
+  if(cCidEl){
+    charts.volumeCidade = new Chart(cCidEl, {
+      type:"bar",
+      data:{
+        labels: top15c.map(e=>e[0]),
+        datasets:[{
+          label:"Notas",
+          data: top15c.map(e=>e[1]),
+          backgroundColor:"#06b6d4",
+          borderRadius:6, borderSkipped:false,
+        }]
+      },
+      options:{
+        indexAxis:"y",
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{color:"#2d3748"}},
+          y:{grid:{display:false},ticks:{font:{size:10}}}
+        }
+      }
+    });
+  }
+
+  // 8. SLA por responsável
+  const respSLA = {};
+  d.forEach(r=>{
+    if(!respSLA[r.responsavel]) respSLA[r.responsavel]={total:0,cumprido:0};
+    respSLA[r.responsavel].total++;
+    if(r.statusSLA==="Cumprido") respSLA[r.responsavel].cumprido++;
+  });
+  const respSLAKeys = Object.keys(respSLA);
+  const cRespSLAEl = document.getElementById("chartSLAResp");
+  if(cRespSLAEl){
+    charts.slaResp = new Chart(cRespSLAEl,{
+      type:"bar",
+      data:{
+        labels: respSLAKeys,
+        datasets:[
+          {
+            label:"% SLA Cumprido",
+            data: respSLAKeys.map(k=>respSLA[k].total?Math.round((respSLA[k].cumprido/respSLA[k].total)*100):0),
+            backgroundColor:"#10b981",
+            borderRadius:6, borderSkipped:false,
+          }
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          y:{min:0,max:100,grid:{color:"#2d3748"},ticks:{callback:v=>v+"%"}},
+          x:{grid:{display:false}}
+        }
+      }
+    });
+  }
+
+  // 9. Tempo médio por responsável
+  const respTempo = {};
+  d.forEach(r=>{
+    if(r.tempoEntrega!==null){
+      if(!respTempo[r.responsavel]) respTempo[r.responsavel]=[];
+      respTempo[r.responsavel].push(r.tempoEntrega);
+    }
+  });
+  const respTempoKeys = Object.keys(respTempo);
+  const cRespTempoEl = document.getElementById("chartTempoMedio");
+  if(cRespTempoEl){
+    charts.tempoMedio = new Chart(cRespTempoEl,{
+      type:"bar",
+      data:{
+        labels: respTempoKeys,
+        datasets:[{
+          label:"Dias médios",
+          data: respTempoKeys.map(k=>(respTempo[k].reduce((a,b)=>a+b,0)/respTempo[k].length).toFixed(1)),
+          backgroundColor:"#f59e0b",
+          borderRadius:6, borderSkipped:false,
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          y:{grid:{color:"#2d3748"},ticks:{font:{size:11}}},
+          x:{grid:{display:false}}
+        }
+      }
+    });
+  }
+}
+
+/* ============================================================
+   BUILD RANKINGS
+============================================================ */
+function buildRankings() {
+  const d = filteredData;
+
+  // Clientes vol
+  const clienteVol = Object.entries(countBy(d,"cliente")).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  buildRankingList("rankingClientesVol", clienteVol, "var(--accent)");
+
+  // Clientes atraso
+  const clienteAtraso = {};
+  d.filter(r=>r.statusSLA==="Descumprido").forEach(r=>{ clienteAtraso[r.cliente]=(clienteAtraso[r.cliente]||0)+1; });
+  const atrasoEntries = Object.entries(clienteAtraso).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  buildRankingList("rankingClientesAtraso", atrasoEntries, "var(--danger)");
+
+  // Responsáveis vol
+  const respVol = Object.entries(countBy(d,"responsavel")).sort((a,b)=>b[1]-a[1]);
+  buildRankingList("rankingRespVol", respVol, "var(--accent-hover)");
+
+  // Cidades vol
+  const cidVol = Object.entries(countBy(d,"cidade")).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  buildRankingList("rankingCidades", cidVol, "var(--purple)");
+
+  // Responsáveis tempo médio
+  const respTempo = {};
+  d.forEach(r=>{ if(r.tempoEntrega!==null){ if(!respTempo[r.responsavel]) respTempo[r.responsavel]=[]; respTempo[r.responsavel].push(r.tempoEntrega); } });
+  const respTempoEntries = Object.entries(respTempo)
+    .map(([k,v])=>[k, +(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)])
+    .sort((a,b)=>b[1]-a[1]);
+  buildRankingList("rankingRespTempo", respTempoEntries, "var(--info)", " d");
+}
+
+function buildRankingList(id, entries, color, suffix="") {
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!entries.length){ el.innerHTML = `<li style="color:var(--text-muted);font-size:12px;padding:8px 0">Sem dados</li>`; return; }
+  const max = entries[0][1] || 1;
+  el.innerHTML = entries.map(([name,val],i) => `
+    <li class="ranking-item">
+      <span class="ranking-num ${i===0?'top1':i===1?'top2':i===2?'top3':''}">${i+1}</span>
+      <span class="ranking-name" title="${name}">${name||"—"}</span>
+      <div class="ranking-bar-wrap">
+        <div class="ranking-bar">
+          <div class="ranking-bar-fill" style="width:${Math.round((val/max)*100)}%;background:${color}"></div>
+        </div>
+      </div>
+      <span class="ranking-val">${val}${suffix}</span>
+    </li>
+  `).join('');
+}
+
+/* ============================================================
+   BUILD HEATMAP
+============================================================ */
+function buildHeatmap() {
+  const d = filteredData;
+  const months = [...new Set(d.filter(r=>r.emissao).map(r=>`${r.emissao.getFullYear()}-${String(r.emissao.getMonth()+1).padStart(2,'0')}`))].sort();
+  const cities  = [...new Set(d.map(r=>r.cidade).filter(Boolean))].sort();
+
+  if(!months.length || !cities.length) return;
+
+  // Build matrix
+  const matrix = {};
+  d.forEach(r=>{
+    if(!r.emissao || !r.cidade) return;
+    const m = `${r.emissao.getFullYear()}-${String(r.emissao.getMonth()+1).padStart(2,'0')}`;
+    if(!matrix[r.cidade]) matrix[r.cidade] = {};
+    matrix[r.cidade][m] = (matrix[r.cidade][m]||0)+1;
+  });
+
+  const maxVal = Math.max(...cities.flatMap(c=>months.map(m=>matrix[c]?.[m]||0)));
+
+  document.getElementById("heatmapHead").innerHTML =
+    `<tr><th>Cidade</th>${months.map(m=>`<th>${m}</th>`).join('')}</tr>`;
+
+  document.getElementById("heatmapBody").innerHTML = cities.map(city => {
+    const cells = months.map(m=>{
+      const v = matrix[city]?.[m]||0;
+      const intensity = maxVal > 0 ? v/maxVal : 0;
+      const bg = `rgba(59,130,246,${(intensity*0.85+0.05).toFixed(2)})`;
+      const tc = intensity > 0.5 ? "#fff" : "var(--text-secondary)";
+      return `<td style="background:${bg};color:${tc}">${v||""}</td>`;
+    }).join('');
+    return `<tr><td class="hm-city">${city}</td>${cells}</tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   BUILD TABLE
+============================================================ */
+function buildTable() {
+  const d = filteredData;
+  const fmt = dt => dt ? dt.toLocaleDateString("pt-BR") : "—";
+
+  const rows = d.map(r => [
+    r.nf,
+    r.cliente,
+    r.cidade,
+    r.uf,
+    r.responsavel,
+    r.emissao  ? r.emissao.toISOString().slice(0,10)  : "",
+    r.dataSLA  ? r.dataSLA.toISOString().slice(0,10)  : "",
+    r.finalizacao?r.finalizacao.toISOString().slice(0,10):"",
+    r.ocorrencia||"—",
+    r.tempoEntrega !== null ? r.tempoEntrega : "—",
+    r.statusSLA,
+    r.statusEntrega,
+  ]);
+
+  if(dtInstance){ dtInstance.destroy(); dtInstance=null; }
+
+  document.getElementById("mainTableBody").innerHTML = rows.map(row => `
+    <tr>
+      <td>${row[0]}</td>
+      <td>${row[1]}</td>
+      <td>${row[2]}</td>
+      <td>${row[3]}</td>
+      <td>${row[4]}</td>
+      <td>${row[5] ? new Date(row[5]).toLocaleDateString("pt-BR") : "—"}</td>
+      <td>${row[6] ? new Date(row[6]).toLocaleDateString("pt-BR") : "—"}</td>
+      <td>${row[7] ? new Date(row[7]).toLocaleDateString("pt-BR") : "—"}</td>
+      <td>${row[8]}</td>
+      <td>${row[9]}</td>
+      <td>${badgeSLA(row[10])}</td>
+      <td>${badgeEntrega(row[11])}</td>
+    </tr>
+  `).join('');
+
+  dtInstance = $("#mainTable").DataTable({
+    pageLength: 25,
+    lengthMenu: [[10,25,50,100,-1],["10","25","50","100","Todos"]],
+    order: [[5,"desc"]],
+    language: {
+      url:"https://cdn.datatables.net/plug-ins/1.13.8/i18n/pt-BR.json"
+    },
+    dom: "<'row'<'col-sm-6'B><'col-sm-6'f>><'row'<'col-sm-12'tr>><'row'<'col-sm-5'i><'col-sm-7'p>>",
+    buttons:[
+      {extend:"excel", text:'<i class="fa fa-file-excel me-1"></i>Excel', className:"btn btn-sm"},
+      {extend:"csv",   text:'<i class="fa fa-file-csv me-1"></i>CSV',    className:"btn btn-sm"},
+      {extend:"pdf",   text:'<i class="fa fa-file-pdf me-1"></i>PDF',    className:"btn btn-sm"},
+      {extend:"print", text:'<i class="fa fa-print me-1"></i>Imprimir',  className:"btn btn-sm"},
+    ],
+    scrollX:true,
+    destroy:true,
+  });
+}
+
+function badgeSLA(status){
+  const map = { "Cumprido":"badge-cumprido","Descumprido":"badge-descumprido","Em Aberto":"badge-aberto" };
+  return `<span class="badge-status ${map[status]||''}">${status}</span>`;
+}
+
+function badgeEntrega(status){
+  const map = { "Entregue":"badge-entregue","Em Andamento":"badge-andamento" };
+  return `<span class="badge-status ${map[status]||''}">${status}</span>`;
+}
+
+/* ============================================================
+   UTILS
+============================================================ */
+function countBy(arr, key) {
+  const counts = {};
+  arr.forEach(r => { const v = r[key]||"(sem dado)"; counts[v] = (counts[v]||0)+1; });
+  return counts;
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function showView(name) {
+  document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+  document.getElementById("view-" + name)?.classList.add("active");
+  document.querySelectorAll(".sidebar .nav-link").forEach(el => el.classList.remove("active"));
+  event.currentTarget?.classList.add("active");
+  if(window.innerWidth<=768) closeMobileSidebar();
+  if(name==="table" && !dtInstance && filteredData.length) buildTable();
+}
+
+/* ============================================================
+   SIDEBAR CONTROLS
+============================================================ */
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  const icon = document.getElementById("sidebarToggleIcon");
+  sb.classList.toggle("collapsed");
+  icon.className = sb.classList.contains("collapsed")
+    ? "fa fa-chevron-right"
+    : "fa fa-chevron-left";
+}
+
+function openMobileSidebar() {
+  document.getElementById("sidebar").classList.add("mobile-open");
+  document.getElementById("sidebarOverlay").classList.add("active");
+}
+
+function closeMobileSidebar() {
+  document.getElementById("sidebar").classList.remove("mobile-open");
+  document.getElementById("sidebarOverlay").classList.remove("active");
+}
+
+/* ============================================================
+   FILTER TOGGLE
+============================================================ */
+function toggleFilters() {
+  const body = document.getElementById("filterBody");
+  const icon = document.getElementById("filterChevron");
+  const isOpen = body.style.display !== "none";
+  body.style.display = isOpen ? "none" : "";
+  icon.style.transform = isOpen ? "rotate(-90deg)" : "rotate(0deg)";
+}
+
+/* ============================================================
+   DARK MODE
+============================================================ */
+function toggleDarkMode() {
+  const html = document.documentElement;
+  html.setAttribute("data-theme", html.getAttribute("data-theme")==="dark" ? "light" : "dark");
+}
+
+/* ============================================================
+   LOADING
+============================================================ */
+function showLoading(show) {
+  const overlay = document.getElementById("loading-overlay");
+  if(show){ overlay.style.opacity="1"; overlay.style.display="flex"; }
+  else {
+    overlay.style.opacity="0";
+    setTimeout(()=>overlay.style.display="none",400);
+  }
+}
+
+/* ============================================================
+   REFRESH
+============================================================ */
+function refreshData() {
+  const btn = document.getElementById("refreshBtn");
+  btn.classList.add("loading");
+  fetchData(true).finally(()=>btn.classList.remove("loading"));
+}
+
+function setupAutoRefresh() {
+  clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(() => fetchData(), AUTO_REFRESH_INTERVAL);
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+function showToast(type, title, message) {
+  const id = "toast_" + Date.now();
+  const iconMap = { success:"fa-circle-check", danger:"fa-circle-exclamation", info:"fa-circle-info", warning:"fa-triangle-exclamation" };
+  const colorMap = { success:"var(--success)", danger:"var(--danger)", info:"var(--accent-hover)", warning:"var(--warning)" };
+  const html = `
+    <div id="${id}" class="toast align-items-center border-0 mb-2" role="alert" style="
+      background:var(--bg-card);border:1px solid var(--border)!important;min-width:280px;border-radius:var(--radius)">
+      <div class="d-flex">
+        <div class="toast-body" style="font-size:13px;color:var(--text-primary)">
+          <i class="fa ${iconMap[type]||'fa-circle-info'} me-2" style="color:${colorMap[type]}"></i>
+          <strong>${title}</strong><br>
+          <span style="color:var(--text-secondary);font-size:12px">${message}</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>`;
+  document.getElementById("toastContainer").insertAdjacentHTML("beforeend", html);
+  const el = document.getElementById(id);
+  new bootstrap.Toast(el, { delay:5000 }).show();
+  el.addEventListener("hidden.bs.toast", ()=>el.remove());
+}
+
+/* ============================================================
+   LAST UPDATE TEXT
+============================================================ */
+function updateLastUpdateText(dt) {
+  const el = document.getElementById("lastUpdateText");
+  if(el && dt) el.textContent = "Atualizado: " + dt.toLocaleTimeString("pt-BR");
+}
+
+/* ============================================================
+   DEMO DATA GENERATOR
+============================================================ */
+function generateDemoData() {
+  const clientes = [
+    "POLICLINICA QUALITY LTDA","WACHHOLZ E WACHHOLZ LTDA","FARMÁCIA SÃO LUCAS",
+    "HOSPITAL REGIONAL MT","DISTRIBUIDORA NORTE","SUPERMERCADO CENTRAL",
+    "CLINICA VIDA SAUDÁVEL","FARMÁCIAS UNIDAS","COOPERATIVA AGRÍCOLA MT",
+    "ATACADÃO DO POVO","DROGASIL FILIAL 1","LABORATÓRIO DIAGNÓSTICO",
+    "CENTRO MÉDICO CUIABÁ","AUTO PEÇAS PANTANAL","TÊXTIL DO CERRADO",
+  ];
+  const cidades = [
+    "CUIABÁ","VÁRZEA GRANDE","RONDONÓPOLIS","SINOP","SORRISO",
+    "TANGARÁ DA SERRA","CÁCERES","LUCAS DO RIO VERDE","ALTA FLORESTA",
+    "COLÍDER","PRIMAVERA DO LESTE","CONFRESA","CAMPO NOVO DO PARECIS",
+  ];
+  const responsaveis = ["JULIANA ARAUJO","KELLY","STEFANY/ GUSTAVO","CLEIDE","EMANOELA","GABRIELA FONTES"];
+  const ocorrencias = [
+    "Entrega normal","Entrega Normal (Nova foto)","Transferência Realizada",
+    "Canhoto retido","Devolução","Entrega Parcial",
+  ];
+
+  const rand = (arr) => arr[Math.floor(Math.random()*arr.length)];
+  const addDays = (d, n) => new Date(d.getTime() + n*86400000);
+
+  const rows = [];
+  const base = new Date("2026-04-01");
+  for(let i=1; i<=2182; i++){
+    const emissao = addDays(base, Math.floor(Math.random()*58));
+    const slaOffset = 4 + Math.floor(Math.random()*6);
+    const sla = addDays(emissao, slaOffset);
+    const delivered = Math.random() > 0.05;
+    let finalizacao = null;
+    if(delivered){
+      const delOffset = 2 + Math.floor(Math.random()*10);
+      finalizacao = addDays(emissao, delOffset);
+    }
+    rows.push({
+      "Nota Fiscal": i,
+      "Data Emissão Nota Fiscal": emissao.toISOString(),
+      "Cliente": rand(clientes),
+      "Cidade Cliente": rand(cidades),
+      "UF Cliente": "MT",
+      "Data Finalização Comprovei": finalizacao ? finalizacao.toISOString() : "",
+      "Ult. Ocorrência Comprovei": finalizacao ? rand(ocorrencias) : "",
+      "Responsável Cliente (CCare)": rand(responsaveis),
+      "Data Ult. Ocorrência Comprovei": finalizacao ? finalizacao.toISOString() : "",
+      "Prazo SLA Comprovei": sla.toISOString(),
+      "Prazo Entrega Comprovei": sla.toISOString(),
+    });
+  }
+  return rows;
+}
+
+/* ============================================================
+   BOOTSTRAP
+============================================================ */
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
